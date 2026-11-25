@@ -223,3 +223,4 @@ export function getLeaveBreakdown(startDate, endDate) {
         publicHolidays: publicHolidaysEncountered
     };
 }
+

@@ -42,7 +42,7 @@ const APPROVAL_GROUPS = {
             'daniel.khumpeli@thusanang.co.za',
             'nonhlanhla.mahlaba@thusanang.co.za',
             'fusi.khatoane@thusanang.co.za',
-            'lebaka.tseki@thusanang.co.za',
+            'lebakae.sefotha@thusanang.co.za',
             'refilwe.hlakotsa@thusanang.co.za'
         ]
     },
