@@ -1323,8 +1323,11 @@ router.get('/birthdays', authMiddleware, async (req, res) => {
         const birthdays = [];
 
         for (const emp of (employees || [])) {
-            // Skip test accounts
-            if (emp.first_name === 'Test' && emp.last_name === 'Login') continue;
+            // Skip test and developer accounts
+            if (
+                (emp.first_name === 'Test' && emp.last_name === 'Login') ||
+                (emp.first_name === 'Bongz' && emp.last_name === 'Dev')
+            ) continue;
 
             const dm = extractBirthdayDayMonth(emp.employee_number);
             if (!dm) continue;
