@@ -10,20 +10,23 @@ const Dashboard = () => {
     const [leaveBalance, setLeaveBalance] = useState(null);
     const [latestPayslip, setLatestPayslip] = useState(null);
     const [recentLeaveRequests, setRecentLeaveRequests] = useState([]);
+    const [upcomingBirthdays, setUpcomingBirthdays] = useState([]);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         const fetchDashboardData = async () => {
             try {
-                const [balanceRes, payslipsRes, leaveRes] = await Promise.all([
+                const [balanceRes, payslipsRes, leaveRes, birthdaysRes] = await Promise.all([
                     api.get('/leave/balance'),
                     api.get('/payslips'),
                     api.get('/leave/requests?limit=3'),
+                    api.get('/leave/birthdays'),
                 ]);
 
                 setLeaveBalance(balanceRes.data.balance);
                 setLatestPayslip(payslipsRes.data.payslips[0]);
                 setRecentLeaveRequests(leaveRes.data.requests?.slice(0, 3) || []);
+                setUpcomingBirthdays((birthdaysRes.data.birthdays || []).slice(0, 4));
             } catch (error) {
                 console.error('Error fetching dashboard data:', error);
             } finally {
@@ -190,6 +193,45 @@ const Dashboard = () => {
                         </Link>
                     </div>
                 </div>
+
+                {/* Upcoming Birthdays */}
+                {upcomingBirthdays.length > 0 && (
+                    <div className="card fade-in" style={styles.leaveCard}>
+                        <div style={styles.cardHeader}>
+                            <h2 style={{ ...styles.sectionTitle, margin: 0 }}>🎂 Upcoming Birthdays</h2>
+                            <Link to="/birthdays" className="btn btn-sm btn-secondary">
+                                View All
+                            </Link>
+                        </div>
+                        <div style={styles.leaveList}>
+                            {upcomingBirthdays.map((person) => (
+                                <div
+                                    key={person.id}
+                                    style={{
+                                        ...styles.leaveItem,
+                                        ...(person.isToday ? { background: '#FFFBEB', borderColor: '#F59E0B' } : {}),
+                                    }}
+                                >
+                                    <div style={styles.leaveInfo}>
+                                        <span style={styles.leaveDates}>
+                                            {person.first_name} {person.last_name}
+                                        </span>
+                                        <span style={styles.leaveDays}>
+                                            {person.isToday
+                                                ? 'Today! 🎉'
+                                                : person.daysUntil === 1
+                                                    ? 'Tomorrow'
+                                                    : `In ${person.daysUntil} days`}
+                                        </span>
+                                    </div>
+                                    <span className={`badge badge-${person.isToday ? 'pending' : 'success'}`}>
+                                        🎂 {person.birthdayLabel}
+                                    </span>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                )}
 
                 {/* Recent Leave Requests */}
                 {recentLeaveRequests.length > 0 && (

@@ -6,6 +6,7 @@ import Dashboard from './pages/Dashboard';
 import Payslips from './pages/Payslips';
 import Leave from './pages/Leave';
 import Calendar from './pages/Calendar';
+import Birthdays from './pages/Birthdays';
 import Register from './pages/Register';
 import './index.css';
 
@@ -44,6 +45,14 @@ function App() {
                         element={
                             <ProtectedRoute>
                                 <Calendar />
+                            </ProtectedRoute>
+                        }
+                    />
+                    <Route
+                        path="/birthdays"
+                        element={
+                            <ProtectedRoute>
+                                <Birthdays />
                             </ProtectedRoute>
                         }
                     />

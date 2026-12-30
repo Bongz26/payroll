@@ -1271,6 +1271,106 @@ router.get('/overtime/allocations', authMiddleware, async (req, res) => {
     }
 });
 
+const MONTH_NAMES = [
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December'
+];
+const MONTH_SHORT = [
+    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+];
+
+/**
+ * Extract birthday (day and month only, never exposing birth year) from employee_number (e.g. TFS-YYMMDD).
+ */
+function extractBirthdayDayMonth(employeeNumber) {
+    if (!employeeNumber || typeof employeeNumber !== 'string') return null;
+    const match = employeeNumber.trim().toUpperCase().match(/^[A-Z]+-(\d{2})(\d{2})(\d{2})$/);
+    if (!match) return null;
+
+    const month = parseInt(match[2], 10);
+    const day = parseInt(match[3], 10);
+    if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+
+    // Validate calendar day using a leap year (2024) so Feb 29 is valid
+    const check = new Date(Date.UTC(2024, month - 1, day));
+    if (check.getUTCMonth() !== month - 1 || check.getUTCDate() !== day) return null;
+
+    return { day, month };
+}
+
+/**
+ * GET /api/leave/birthdays
+ * Get active employees' birthdays (day and month only, no birth year)
+ */
+router.get('/birthdays', authMiddleware, async (req, res) => {
+    try {
+        const { data: employees, error } = await supabase
+            .from('employees')
+            .select('id, first_name, last_name, employee_number, department, job_title, status')
+            .eq('status', 'active')
+            .order('first_name', { ascending: true });
+
+        if (error) throw error;
+
+        // Use SAST (Africa/Johannesburg) for "today"
+        const sastNow = new Date(new Date().toLocaleString('en-US', { timeZone: 'Africa/Johannesburg' }));
+        const todayYear = sastNow.getFullYear();
+        const todayMonth = sastNow.getMonth() + 1;
+        const todayDay = sastNow.getDate();
+        const todayUtc = Date.UTC(todayYear, todayMonth - 1, todayDay);
+
+        const birthdays = [];
+
+        for (const emp of (employees || [])) {
+            // Skip test accounts
+            if (emp.first_name === 'Test' && emp.last_name === 'Login') continue;
+
+            const dm = extractBirthdayDayMonth(emp.employee_number);
+            if (!dm) continue;
+
+            let nextUtc = Date.UTC(todayYear, dm.month - 1, dm.day);
+            if (nextUtc < todayUtc) {
+                nextUtc = Date.UTC(todayYear + 1, dm.month - 1, dm.day);
+            }
+
+            const daysUntil = Math.round((nextUtc - todayUtc) / 86400000);
+            const paddedDay = String(dm.day).padStart(2, '0');
+
+            birthdays.push({
+                id: emp.id,
+                first_name: emp.first_name,
+                last_name: emp.last_name,
+                department: emp.department || null,
+                job_title: emp.job_title || null,
+                day: dm.day,
+                month: dm.month,
+                monthName: MONTH_NAMES[dm.month - 1],
+                birthdayLabel: `${paddedDay} ${MONTH_NAMES[dm.month - 1]}`,
+                shortLabel: `${paddedDay} ${MONTH_SHORT[dm.month - 1]}`,
+                daysUntil,
+                isToday: daysUntil === 0,
+                isThisMonth: dm.month === todayMonth
+            });
+        }
+
+        birthdays.sort((a, b) => {
+            if (a.daysUntil !== b.daysUntil) return a.daysUntil - b.daysUntil;
+            return `${a.first_name} ${a.last_name}`.localeCompare(`${b.first_name} ${b.last_name}`);
+        });
+
+        res.json({
+            success: true,
+            currentMonth: todayMonth,
+            currentMonthName: MONTH_NAMES[todayMonth - 1],
+            birthdays
+        });
+    } catch (err) {
+        console.error('Fetch birthdays error:', err);
+        res.status(500).json({ success: false, message: 'Error fetching birthdays' });
+    }
+});
+
 module.exports = router;
 
 
