@@ -1299,6 +1299,17 @@ function extractBirthdayDayMonth(employeeNumber) {
     return { day, month };
 }
 
+function getBirthdayGroup(emp) {
+    const job = (emp.job_title || '').toLowerCase();
+    if (job.includes('director') || job.includes('coo') || job.includes('chief')) {
+        return 'Exco';
+    }
+    if (job.includes('manager') || job.includes('supervisor')) {
+        return 'Management';
+    }
+    return 'Thusanang Team';
+}
+
 /**
  * GET /api/leave/birthdays
  * Get active employees' birthdays (day and month only, no birth year)
@@ -1344,8 +1355,7 @@ router.get('/birthdays', authMiddleware, async (req, res) => {
                 id: emp.id,
                 first_name: emp.first_name,
                 last_name: emp.last_name,
-                department: emp.department || null,
-                job_title: emp.job_title || null,
+                group: getBirthdayGroup(emp),
                 day: dm.day,
                 month: dm.month,
                 monthName: MONTH_NAMES[dm.month - 1],

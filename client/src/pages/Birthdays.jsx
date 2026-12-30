@@ -52,7 +52,7 @@ const Birthdays = () => {
         const matchesSearch =
             !searchQuery.trim() ||
             `${b.first_name} ${b.last_name}`.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            (b.department || '').toLowerCase().includes(searchQuery.toLowerCase());
+            (b.group || '').toLowerCase().includes(searchQuery.toLowerCase());
 
         if (!matchesSearch) return false;
         if (monthFilter === 'all') return true;
@@ -167,7 +167,7 @@ const Birthdays = () => {
                         <input
                             type="text"
                             className="form-input"
-                            placeholder="Search by employee name or department..."
+                            placeholder="Search by employee name or group (Exco, Management, Thusanang Team)..."
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                             style={styles.searchInput}
@@ -223,7 +223,7 @@ const Birthdays = () => {
                                             {person.first_name} {person.last_name}
                                         </div>
                                         <div style={styles.personMeta}>
-                                            {person.department || person.job_title || 'Thusanang Team'}
+                                            {person.group || 'Thusanang Team'}
                                         </div>
                                     </div>
                                 </div>
