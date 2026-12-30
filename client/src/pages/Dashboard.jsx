@@ -80,7 +80,7 @@ const Dashboard = () => {
                             <p style={styles.statValue}>
                                 {leaveBalance ? (
                                     <>
-                                        {(leaveBalance.annual_total - leaveBalance.annual_used).toFixed(1)} days
+                                        {parseFloat((leaveBalance.annual_total - leaveBalance.annual_used).toFixed(2))} days
                                         <span style={styles.statSubtext}> available</span>
                                     </>
                                 ) : (

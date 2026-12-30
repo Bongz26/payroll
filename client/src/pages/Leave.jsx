@@ -385,7 +385,7 @@ const Leave = () => {
                             {leaveBalance ? (
                                 <>
                                     <span style={styles.available}>
-                                        {(leaveBalance.annual_total - leaveBalance.annual_used).toFixed(1)}
+                                        {parseFloat((leaveBalance.annual_total - leaveBalance.annual_used).toFixed(2))}
                                     </span>
                                     <span style={styles.total}> / {leaveBalance.annual_total} days</span>
                                 </>
