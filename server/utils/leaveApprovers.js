@@ -25,7 +25,9 @@ const APPROVAL_GROUPS = {
             'teboho.motaung@thusanang.co.za',
             'tlalane.sebetoane@thusanang.co.za',
             'disebo.chabeli@thusanang.co.za',
-            'nthabiseng.motsoari@thusanang.co.za'
+            'nthabiseng.motsoari@thusanang.co.za',
+            'matsietsi.ntoahae@thusanang.co.za',
+            'tshepo.mosikili@thusanang.co.za'
         ]
     },
 
